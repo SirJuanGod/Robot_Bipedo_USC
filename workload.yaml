@@ -1,0 +1,25 @@
+# Entrenamiento en GPU con Databricks AI Runtime:
+#   databricks air run --file workload.yaml --dry-run -o json -p <perfil>   # valida
+#   databricks air run --file workload.yaml --watch -p <perfil>             # lanza y muestra logs
+# Requiere Databricks CLI >= 1.20.0. Revisa campos con: databricks air run -h config
+experiment_name: bipedo-usc-mujoco
+compute:
+  num_accelerators: 1
+  accelerator_type: GPU_1xA10        # 24 GB; una GPU basta (el entorno es de un solo proceso)
+environment:
+  version: "5"
+code_source:
+  root_path: "."
+# 0 reintentos: train.py borra la carpeta del experimento al empezar (sin --resume),
+# un reintento automático borraría los checkpoints del intento anterior.
+max_retries: 0
+env_variables:
+  # CAMBIAR: Volume de Unity Catalog donde quedan checkpoints y TensorBoard (el nodo es efímero)
+  LOG_ROOT: /Volumes/<CATALOGO>/<ESQUEMA>/<VOLUMEN>/robot_bipedo_logs
+command: |-
+  set -e
+  cd "$CODE_SOURCE_PATH"
+  pip install -q -r requirements.txt
+  nvidia-smi
+  python environment.py
+  python train.py -n 4096 --max_iterations 2000 --log_root "$LOG_ROOT"

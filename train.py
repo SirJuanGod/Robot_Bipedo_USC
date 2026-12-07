@@ -34,6 +34,8 @@ parser.add_argument("-e", "--exp_name",        type=str,   default=EXPERIMENT_NA
 parser.add_argument("--resume",                action="store_true")
 parser.add_argument("--resume_path",           type=str,   default=None)
 parser.add_argument("--record_interval",       type=int,   default=100)
+parser.add_argument("--log_root",              type=str,   default="./logs",
+                    help="Carpeta raíz de logs/checkpoints (p. ej. un Volume /Volumes/... en Databricks)")
 parser.add_argument("--stage",                 type=int,   default=0,
                     help="Etapa inicial del currículo (0 stand, 1 walk, 2 run, 3 obstacles); útil al reanudar")
 args = parser.parse_args()
@@ -47,7 +49,7 @@ def main():
     if device == "cpu":
         torch.set_num_threads(min(6, torch.get_num_threads()))
 
-    log_path = setup_log_dir(args.exp_name, resume=args.resume)
+    log_path = setup_log_dir(args.exp_name, resume=args.resume, base_dir=args.log_root)
     cfg = training_cfg(
         exp_name        = args.exp_name,
         max_iterations  = args.max_iterations,

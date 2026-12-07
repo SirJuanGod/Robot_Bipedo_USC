@@ -52,6 +52,19 @@ python eval.py --stage 3                 # visor MuJoCo con el último checkpoin
 tensorboard --logdir=./logs
 ```
 
+## Entrenar en GPU con Databricks (AI Runtime)
+
+1. Instala la [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) ≥ 1.20 y autentícate:
+   `databricks auth login --host https://<tu-workspace>.cloud.databricks.com --profile usc`
+2. Crea (o elige) un Volume de Unity Catalog y pon su ruta en `LOG_ROOT` de `workload.yaml`.
+3. Valida y lanza:
+   ```bash
+   databricks air run --file workload.yaml --dry-run -o json -p usc
+   databricks air run --file workload.yaml --watch -p usc
+   ```
+4. Seguimiento: `databricks air list -p usc`, `databricks air logs <RUN_ID> -p usc`.
+   Checkpoints y TensorBoard quedan en el Volume (`tensorboard --logdir <ruta descargada>`).
+
 ## Estructura
 
 | Archivo | Contenido |
@@ -59,6 +72,7 @@ tensorboard --logdir=./logs
 | `environment.py` | entorno vectorizado MuJoCo Warp (`VecEnv` de rsl-rl): física, cámara, recompensas, currículo |
 | `ppo_cfg.py` | PPO; actor `CNNModel` (IMU + acción + cámara), critic `MLPModel` |
 | `train.py` / `eval.py` | entrenamiento y visualización |
+| `workload.yaml` | job de Databricks AI Runtime (GPU) |
 | `run_logger.py` | carpeta de logs y guardado de la configuración |
 | `model/Bipedo.xml` | robot (Onshape → MJCF), incluye el sitio `imu` y la cámara `depth_cam` |
 | `model/scene.xml` | suelo, obstáculos (cuerpos *mocap*) y sensores (contactos, IMU) |
