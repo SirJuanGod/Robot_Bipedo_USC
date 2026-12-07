@@ -1,5 +1,7 @@
 <mujoco model="scene">
     <include file="Bipedo.xml" />
+    <!-- extensión fija: MuJoCo escala el plano cercano de la cámara (znear) con ella; los obstáculos aparcados lejos la inflaban -->
+    <statistic extent="0.5" center="0 0 0.15" />
 
     <visual>
         <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />
@@ -20,5 +22,68 @@
     <worldbody>
         <light pos="0 0 3.5" dir="0 0 -1" directional="true" />
         <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane" />
+        <!-- Obstáculos (mocap): el entorno los coloca por mundo; fuera de la etapa de obstáculos quedan lejos -->
+        <body name="obs0" mocap="true" pos="0 100 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs1" mocap="true" pos="0 101 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs2" mocap="true" pos="0 102 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs3" mocap="true" pos="0 103 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs4" mocap="true" pos="0 104 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs5" mocap="true" pos="0 105 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs6" mocap="true" pos="0 106 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs7" mocap="true" pos="0 107 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs8" mocap="true" pos="0 108 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs9" mocap="true" pos="0 109 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs10" mocap="true" pos="0 110 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
+        <body name="obs11" mocap="true" pos="0 111 0.121">
+            <geom type="box" size="0.04 0.04 0.12" rgba="0.8 0.4 0.1 1" />
+        </body>
     </worldbody>
+
+    <!-- Fuerza neta de contacto contra el suelo (marco global), usada por recompensas/terminaciones -->
+    <sensor>
+        <contact name="torso_floor"  body1="cadera"   geom2="floor" data="force" reduce="netforce" />
+        <contact name="foot_L_floor" body1="leg_p1_i" geom2="floor" data="force" reduce="netforce" />
+        <contact name="foot_R_floor" body1="leg_p1_d" geom2="floor" data="force" reduce="netforce" />
+        <contact name="kne_d_floor"  body1="kne_d"    geom2="floor" data="force" reduce="netforce" />
+        <contact name="kne_i_floor"  body1="kne_i"    geom2="floor" data="force" reduce="netforce" />
+        <contact name="ank_d_floor"  body1="ank_d"    geom2="floor" data="force" reduce="netforce" />
+        <contact name="ank_i_floor"  body1="ank_i"    geom2="floor" data="force" reduce="netforce" />
+        <!-- IMU: lo único (junto con la cámara) que observa la política -->
+        <gyro name="imu_gyro" site="imu" />
+        <accelerometer name="imu_acc" site="imu" />
+        <contact name="hit_obs0" subtree1="cadera" body2="obs0" data="found" />
+        <contact name="hit_obs1" subtree1="cadera" body2="obs1" data="found" />
+        <contact name="hit_obs2" subtree1="cadera" body2="obs2" data="found" />
+        <contact name="hit_obs3" subtree1="cadera" body2="obs3" data="found" />
+        <contact name="hit_obs4" subtree1="cadera" body2="obs4" data="found" />
+        <contact name="hit_obs5" subtree1="cadera" body2="obs5" data="found" />
+        <contact name="hit_obs6" subtree1="cadera" body2="obs6" data="found" />
+        <contact name="hit_obs7" subtree1="cadera" body2="obs7" data="found" />
+        <contact name="hit_obs8" subtree1="cadera" body2="obs8" data="found" />
+        <contact name="hit_obs9" subtree1="cadera" body2="obs9" data="found" />
+        <contact name="hit_obs10" subtree1="cadera" body2="obs10" data="found" />
+        <contact name="hit_obs11" subtree1="cadera" body2="obs11" data="found" />
+    </sensor>
 </mujoco>

@@ -24,10 +24,17 @@ def training_cfg(exp_name: str, max_iterations: int, num_envs: int, record_inter
 
         # ── Red actor (solo observaciones de sensores reales) ───────────────
         "actor": {
-            "class_name":       "MLPModel",
+            "class_name":       "CNNModel",       # MLP (IMU + última acción) + CNN (cámara de profundidad)
             "hidden_dims":      [512, 256, 128],
             "activation":       "elu",
-            "obs_normalization": True,
+            "obs_normalization": True,           # solo normaliza las obs 1D; la profundidad ya viene en [0, 1]
+            "cnn_cfg": {
+                "output_channels": [16, 32],
+                "kernel_size":     [5, 3],
+                "stride":          [2, 2],
+                "activation":      "elu",
+                "flatten":         True,
+            },
             "distribution_cfg": {
                 "class_name": "GaussianDistribution",
                 "init_std":   1.0,
@@ -44,8 +51,8 @@ def training_cfg(exp_name: str, max_iterations: int, num_envs: int, record_inter
 
         # ── Grupos de observación por rol ───────────────────────────────────
         "obs_groups": {
-            "actor":  ["policy"],            # solo sensores reales
-            "critic": ["policy", "critic"],  # policy + privilegiados del sim
+            "actor":  ["policy", "depth"],   # SOLO sensores reales: IMU + última acción + cámara
+            "critic": ["policy", "critic"],  # IMU + estado privilegiado del sim (solo entrenamiento)
         },
 
         # ── Runner ──────────────────────────────────────────────────────────

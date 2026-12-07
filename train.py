@@ -1,14 +1,9 @@
-import os
 import copy
+import time
 import torch
 import argparse
 from importlib import metadata
-import genesis as gs
 
-from genesis_forge.wrappers import (
-    VideoWrapper,
-    RslRlWrapper,
-)
 from environment import BipedGaitTrainingEnv
 from ppo_cfg    import training_cfg   # ScaffoldRL: config de red y algoritmo
 from run_logger import (               # ScaffoldRL: observabilidad del experimento
@@ -39,33 +34,20 @@ parser.add_argument("-e", "--exp_name",        type=str,   default=EXPERIMENT_NA
 parser.add_argument("--resume",                action="store_true")
 parser.add_argument("--resume_path",           type=str,   default=None)
 parser.add_argument("--record_interval",       type=int,   default=100)
-parser.add_argument("--no_video",              action="store_true", default=False,
-                    help="Desactiva grabacion de video")
+parser.add_argument("--stage",                 type=int,   default=0,
+                    help="Etapa inicial del currículo (0 stand, 1 walk, 2 run, 3 obstacles); útil al reanudar")
 args = parser.parse_args()
 
-# ──────────────────────────────────────────────────────────────────────────────
+
 def main():
-
-    cuda_available = torch.cuda.is_available()
-    if args.device == "gpu" and not cuda_available:
-        print("⚠️  CUDA no disponible — forzando CPU.")
+    if args.device == "gpu" and not torch.cuda.is_available():
+        print("⚠️  CUDA no disponible — forzando CPU (MuJoCo Warp en CPU es solo para pruebas).")
         args.device = "cpu"
+    device = "cuda:0" if args.device == "gpu" else args.device
+    if device == "cpu":
+        torch.set_num_threads(min(6, torch.get_num_threads()))
 
-    if args.device == "cpu":
-        backend = gs.cpu  # type: ignore
-        torch.set_default_device("cpu")
-        num_threads = min(6, torch.get_num_threads())
-        torch.set_num_threads(num_threads)
-        torch.set_num_interop_threads(2)
-        print(f"CPU mode: {num_threads} threads (torch) + 2 interop")
-    else:
-        backend = gs.gpu  # type: ignore
-
-    gs.init(logging_level="warning", backend=backend, performance_mode=True)
-
-    # ── Logging (ScaffoldRL: delegado a run_logger) ────────────────────────
     log_path = setup_log_dir(args.exp_name, resume=args.resume)
-
     cfg = training_cfg(
         exp_name        = args.exp_name,
         max_iterations  = args.max_iterations,
@@ -76,43 +58,17 @@ def main():
     )
     save_cfg(cfg, log_path)
 
-    # ── Entorno ────────────────────────────────────────────────────────────
-    env = BipedGaitTrainingEnv(
-        num_envs=args.num_envs,
-        headless=True,
-    )
+    t0 = time.time()
+    env = BipedGaitTrainingEnv(num_envs=args.num_envs, device=device, stage=args.stage)
+    print(f"Entorno MuJoCo Warp listo en {time.time() - t0:.1f}s ({device})")
 
-    if not args.no_video:
-        env = VideoWrapper(
-            env,
-            video_length_sec=12,
-            out_dir=os.path.join(log_path, "videos"),
-            episode_trigger=lambda episode_id: episode_id % 4 == 0,
-        )
-    else:
-        print("Video desactivado. Solo se guardarán checkpoints.")
-
-    env = RslRlWrapper(env)  # type: ignore
-    env.build()
-    env.reset()
-    env.cfg = {}  # type: ignore
-
-    # ── Entrenamiento ──────────────────────────────────────────────────────
     print_run_summary(cfg, args.num_envs, args.max_iterations)
-
-    runner = OnPolicyRunner(
-        env,  # type: ignore
-        copy.deepcopy(cfg),
-        log_path,
-        device=gs.device,  # type: ignore
-    )
-    runner.git_status_repos = ["."]  # type: ignore
-    runner.learn(
-        num_learning_iterations=args.max_iterations,
-        init_at_random_ep_len=False,
-    )
-
+    runner = OnPolicyRunner(env, copy.deepcopy(cfg), log_path, device=device)
+    if args.resume_path:
+        runner.load(args.resume_path)
+    runner.learn(num_learning_iterations=args.max_iterations, init_at_random_ep_len=False)
     env.close()
+
 
 if __name__ == "__main__":
     main()
