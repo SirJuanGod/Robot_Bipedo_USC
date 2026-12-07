@@ -133,6 +133,7 @@ class BipedGaitTrainingEnv(VecEnv):
         # ── Modelo/datos/cámara en dispositivo (MuJoCo Warp) ─────────────────
         self._wp_device = "cpu" if dev.type == "cpu" else f"cuda:{dev.index or 0}"
         W, H = CAM_RES
+        wp.set_device(self._wp_device)  # mjw.reset_data/forward crean temporales en el dispositivo por defecto
         with wp.ScopedDevice(self._wp_device):
             self.mw = mjw.put_model(mjm, batch_sizes={
                 f: N for f in ("actuator_gainprm", "actuator_biasprm", "dof_damping", "dof_frictionloss")})
@@ -472,7 +473,9 @@ class BipedGaitTrainingEnv(VecEnv):
 
 if __name__ == "__main__":
     # Autoverificación: de pie con acción cero, cámara viendo el suelo y luego obstáculos.
-    env = BipedGaitTrainingEnv(num_envs=4, device="cpu")
+    dev = "cuda:0" if torch.cuda.is_available() else "cpu"
+    torch.set_default_device(dev)  # los tensores de la prueba en el mismo dispositivo que el entorno
+    env = BipedGaitTrainingEnv(num_envs=4, device=dev)
     for _ in range(25):
         obs, rew, dones, extras = env.step(torch.zeros(4, env.num_actions))
     assert torch.isfinite(rew).all()
