@@ -5,7 +5,7 @@
 experiment_name: bipedo-usc-mujoco
 compute:
   num_accelerators: 1
-  accelerator_type: GPU_1xA10        # 24 GB; una GPU basta (el entorno es de un solo proceso)
+  accelerator_type: GPU_1xRTX6000    # una GPU basta (el entorno es de un solo proceso); A10 tiene cuota 0 en este workspace
 environment:
   version: "databricks_ai_v6"       # incluye PyTorch con CUDA acorde al driver del nodo
 code_source:
