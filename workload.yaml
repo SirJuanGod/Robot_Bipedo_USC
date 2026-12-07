@@ -7,7 +7,7 @@ compute:
   num_accelerators: 1
   accelerator_type: GPU_1xA10        # 24 GB; una GPU basta (el entorno es de un solo proceso)
 environment:
-  version: "6"
+  version: "databricks_ai_v6"       # incluye PyTorch con CUDA acorde al driver del nodo
 code_source:
   root_path: "."
   include_paths: [environment.py, train.py, ppo_cfg.py, run_logger.py, requirements.txt, model]
@@ -15,12 +15,14 @@ code_source:
 # un reintento automático borraría los checkpoints del intento anterior.
 max_retries: 0
 env_variables:
-  # CAMBIAR: Volume de Unity Catalog donde quedan checkpoints y TensorBoard (el nodo es efímero)
-  LOG_ROOT: /Volumes/<CATALOGO>/<ESQUEMA>/<VOLUMEN>/robot_bipedo_logs
+  # Volume de Unity Catalog donde quedan checkpoints y TensorBoard (el nodo es efímero)
+  LOG_ROOT: /Volumes/workspace/default/robot_bipedo/logs
 command: |-
   set -e
   cd "$CODE_SOURCE_PATH"
-  pip install -q -r requirements.txt
+  grep -v "^torch==" requirements.txt > /tmp/reqs.txt   # usar el torch con CUDA del entorno
+  pip install -q -r /tmp/reqs.txt
+  python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
   nvidia-smi
   python environment.py
   python train.py -n 4096 --max_iterations 2000 --log_root "$LOG_ROOT"
