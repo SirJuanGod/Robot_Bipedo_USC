@@ -14,11 +14,11 @@ code_source:
 # 0 reintentos: train.py borra la carpeta del experimento al empezar (sin --resume),
 # un reintento automático borraría los checkpoints del intento anterior.
 max_retries: 0
-env_variables:
-  # Volume de Unity Catalog donde quedan checkpoints y TensorBoard (el nodo es efímero)
-  LOG_ROOT: /Volumes/workspace/default/robot_bipedo/logs
 command: |-
   set -e
+  # Volume de Unity Catalog donde quedan checkpoints y TensorBoard (el nodo es efímero).
+  # Va en el comando y no en env_variables: un run falló al leer env_vars.json (error de E/S del launcher).
+  LOG_ROOT=/Volumes/workspace/default/robot_bipedo/logs
   cd "$CODE_SOURCE_PATH"
   grep -v "^torch==" requirements.txt > /tmp/reqs.txt   # usar el torch con CUDA del entorno
   pip install -q -r /tmp/reqs.txt
