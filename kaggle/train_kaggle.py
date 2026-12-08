@@ -20,4 +20,4 @@ sh("cd /tmp/repo && grep -v '^torch==' requirements.txt > /tmp/reqs.txt && pip i
 sh("nvidia-smi && python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'")
 sh("cd /tmp/repo && python environment.py")
 # Kaggle corta las sesiones GPU a las 12 h y entonces no guarda la salida: paramos antes para conservar checkpoints.
-sh("cd /tmp/repo && timeout 11h python train.py -n 4096 --max_iterations 2000 --log_root /kaggle/working/logs", check=False)
+sh("cd /tmp/repo && timeout 11h python train.py -n 4096 --max_iterations 3000 -e bipedo-usc-v2 --stage 1 --resume_path logs/bipedo-usc-v1/model_1700.pt --log_root /kaggle/working/logs", check=False)

@@ -6,7 +6,7 @@ def training_cfg(exp_name: str, max_iterations: int, num_envs: int, record_inter
             "class_name":                      "PPO",
             "clip_param":                       0.2,
             "desired_kl":                       0.010,
-            "entropy_coef":                     0.003,
+            "entropy_coef":                     0.01,   # 0.003 dejó colapsar la std a 0.04 y estancó la marcha (v1)
             "gamma":                            0.99,
             "lam":                              0.95,
             "learning_rate":                    1e-4,

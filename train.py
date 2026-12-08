@@ -67,7 +67,7 @@ def main():
     print_run_summary(cfg, args.num_envs, args.max_iterations)
     runner = OnPolicyRunner(env, copy.deepcopy(cfg), log_path, device=device)
     if args.resume_path:
-        runner.load(args.resume_path)
+        runner.load(args.resume_path, map_location=str(device))
     runner.learn(num_learning_iterations=args.max_iterations, init_at_random_ep_len=False)
     env.close()
 
